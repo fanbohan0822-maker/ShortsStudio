@@ -1,0 +1,7 @@
+0.2|3.7|The new manager fired me/on my first shift.
+4.2|7.8|My crime? Giving a stranger/a cup of coffee.
+8.3|12.6|He took my mop/and pointed to the door.
+13.1|16.7|The stranger followed me out.
+17.2|21.7|“Dad, are you really/going to let him fire you?”
+22.4|26.6|I handed her the keys/to all twelve hotels.
+27.3|31.7|“Your call. You're in charge/starting today.”

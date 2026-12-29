@@ -1,0 +1,10 @@
+# 开始秒 | 结束秒 | 英文字幕，斜线换行
+0.15|2.93|My daughter died/three years ago.
+3.6|6.1|Last night,/she called me.
+7.38|8.68|Daddy!
+10.1|11.18|Lily?
+11.73|14.36|Daddy, don't get/in the car!
+14.9|16.35|Daddy, please!
+23|26.2|You saved me once,/Daddy.
+26.9|29.3|Now it's my turn.
+30.9|33.8|I love you, Daddy.

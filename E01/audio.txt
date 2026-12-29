@@ -1,0 +1,5 @@
+# 文件名 | 开始秒 | 增益dB
+voice.wav|0|7
+fx.wav|0|0
+music.wav|0|1
+rain.wav|19.5|0
