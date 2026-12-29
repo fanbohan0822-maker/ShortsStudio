@@ -18,8 +18,14 @@
 
 本地使用 Windows、Python 3.12 和 FFmpeg 9.0.2 验证。剪辑器只用 Python 标准库。FFmpeg 需要支持 libx264、AAC、subtitles（libass）和 zoompan。
 
-1. 克隆仓库，进入根目录。将 FFmpeg 加入 PATH，或在 Windows 把可执行文件放在 `bin/ffmpeg.exe`。
-2. 运行以下命令。测试在临时目录生成纯色画面和静音，不需要账号、API 密钥或原片。
+首次获取代码时，运行以下命令。
+
+```powershell
+git clone https://github.com/fanbohan0822-maker/ShortsStudio.git
+cd ShortsStudio
+```
+
+将 FFmpeg 加入 PATH，或在 Windows 把可执行文件放在 `bin/ffmpeg.exe`。运行以下测试，它会在临时目录生成纯色画面和静音，不需要账号、API 密钥或原片。
 
 ```powershell
 python -X utf8 -m unittest -v
@@ -44,3 +50,7 @@ python -X utf8 -m unittest -v
 - [E01 · The Last Phone Call](E01) 保存 37.5 秒自动剪辑样例的时间表、台词和发布文案。第一集的制作记录见[进展记录](CHANGELOG.md)。
 - [E02 · The New Owner](E02) 是可复制的故事和剪辑模板，尚未制作成片。
 - Git 只保存经过筛选的项目文件。原始媒体、小说原文、生成结果、软件二进制和凭据留在本地。单独克隆仓库后，渲染 E01/E02 原内容需要自行配齐对应素材。
+
+## 参与贡献
+
+欢迎改进代码、文档和示例。登录 GitHub 后，[Fork 本仓库](https://github.com/fanbohan0822-maker/ShortsStudio/fork)，在自己的分支提交修改，再向本仓库的 `main` 分支发起 [Pull Request](https://github.com/fanbohan0822-maker/ShortsStudio/pulls)。请简述改动目的和验证结果。提交前检查差异，避免包含凭据、私人素材或未公开的剧本。
