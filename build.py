@@ -1,7 +1,10 @@
 from pathlib import Path
+import shutil
 import sys,subprocess as sp,datetime,os
 base=Path(__file__).resolve().parent
 ff=base/'bin/ffmpeg.exe'
+if not ff.is_file():
+    ff = shutil.which('ffmpeg')
 def rows(name):
     for line in Path(name).read_text(encoding='utf-8-sig').splitlines():
         if line.strip() and not line.lstrip().startswith('#'):
@@ -16,6 +19,7 @@ def main():
     missing=[r[0] for r in shots+sounds if not Path(r[0]).is_file()]
     if missing: raise ValueError('缺少素材 '+', '.join(missing))
     if not shots: raise ValueError('请先填写 shots.txt')
+    if not ff: raise FileNotFoundError('请将 FFmpeg 放在 bin/ffmpeg.exe 或加入 PATH')
     args=[str(ff),'-hide_banner','-loglevel','error','-stats','-n','-filter_complex_threads','3']
     graph=[]; total=0
     for i,(file,dur,zoom,flash) in enumerate(shots):
