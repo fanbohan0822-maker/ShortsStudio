@@ -15,3 +15,8 @@ input,textarea{width:100%;margin-top:7px;font-size:15px}textarea{resize:vertical
 :focus-visible{outline:2px solid #86e6c4}#msg,#progress,#tag{color:#86e6c4}#msg{min-height:30px;font-size:14px}#msg.error{color:#ffae97}
 .ep{margin-top:10px}.ep input{margin:0;min-width:50px}.ep button,.ep small{flex:none}footer{text-align:center;padding:12px}
 @media(max-width:760px){.layout{display:block}aside{padding:12px;max-height:230px;overflow:auto}header{gap:10px}header span{display:none}section{padding:14px}main{margin:18px auto}.ep{gap:5px}.ep button{padding:7px}}
+#planning p,.outline p{font-size:14px;color:#b7c6ce;overflow-wrap:anywhere}
+#planning input{width:auto}#planning summary,.outline summary{color:#89dfc1;font-size:14px;margin:10px 0}
+#report p{color:#93ebcd}.rule,.shot{margin:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.shot{padding:12px 0;border-top:1px solid #354149}.shot p{width:100%;margin:0;white-space:pre-wrap}
+.outline{padding:0 8px 6px 44px;border-bottom:1px solid #354149}

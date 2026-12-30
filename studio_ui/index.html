@@ -21,8 +21,22 @@
 <section><div class="bar"><h2>故事原文</h2><button id="load">导入 UTF-8 文本</button><input hidden type="file" id="file" accept=".txt,.md"></div>
 <textarea id="story" aria-label="故事原文" rows="10" placeholder="粘贴故事、小说章节或情景。保存后在本机建立原文索引。"></textarea>
 <div class="bar"><small id="chars"></small><small id="progress"></small></div></section>
+<section id="planning">
+<div class="bar"><h2>小说自动拆集</h2><button class="primary" id="plan">生成分集草案</button></div>
+<p>按章节、转折和朗读时长预估，每集最多 70 秒。仅分析原文，改编要求留待后续编剧使用。</p>
+<details><summary>调整分集边界与对白</summary>
+<p>在上方原文中点选一行，再设置该行的用途。每个非空行视作一段，空行也计入行号。</p>
+<div class="bar"><label id="lineLabel">第 1 行</label>
+<select id="mode" aria-label="段落用途">
+<option value="auto">自动安排</option><option value="cut">从此处开新集</option>
+<option value="join">与上一段同集</option><option value="episode">独立成集</option><option value="shot">整段单镜</option></select>
+<label><input type="checkbox" id="lock"> 锁定整行对白</label><button id="mark">应用标记</button></div>
+<div id="rules"></div></details>
+<div id="report" role="status"></div>
+<button id="manual" hidden>转为手动目录</button>
+</section>
 <section><div class="bar"><h2 id="count">分集目录</h2><button id="add">＋ 添加一集</button></div>
 <div id="episodes"></div></section>
 </fieldset>
 <footer>仅本机保存 · 每集 ≤ 70 秒 · 整季统一上线 · 当前未连接生成或发布服务</footer>
-</main></div><script src="/app.js"></script></body></html>
+</main></div><script src="/app.js"></script><script src="/planner.js"></script></body></html>

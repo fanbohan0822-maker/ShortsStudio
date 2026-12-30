@@ -53,10 +53,12 @@ function draw() {
     input.maxLength = 120
     input.value = ep.title
     input.oninput = () => ep.title = input.value
-    row.append(tag,input,button('前插',()=>insert(i)),button('移除',()=>{
+    row.append(tag,input)
+    if (!draft) row.append(button('前插',()=>insert(i)),button('移除',()=>{
       episodes.splice(i,1); draw(); change()
     }))
     $('episodes').append(row)
+    if(draft) drawOutline(draft.items[i])
   })
 }
 async function refresh() {
@@ -97,6 +99,7 @@ async function openSeason(id, parent=null) {
   $('history').replaceChildren(...(data.history||[]).map(h=>new Option('版本 '+h.rev+' · '+h.stamp+' UTC',h.rev)))
   $('restore').disabled = data.rev===1
   $('progress').textContent = ''
+  resetPlan(data.draft)
   draw()
   change()
   dirty=false
@@ -105,7 +108,9 @@ async function openSeason(id, parent=null) {
   await refresh()
 }
 async function save(archive=false) {
+  if(stale) throw Error('原文或标记已变更，请先重新拆集或转为手动目录')
   const data = {id:current.id,parent:current.parent,rev:current.rev,title:$('title').value,
+    rules:draft ? draft.rules : null,
     season:Number($('season').value),brief:$('brief').value,episodes,
     archived:archive?!current.archived:current.archived}
   if(current.story!==$('story').value) data.story=$('story').value
@@ -136,6 +141,7 @@ $('file').onchange=()=>act(async()=>{
   try { text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()) }
   catch { throw Error('请使用 UTF-8 文本') }
   $('story').value=text
+  invalidate()
   change()
 })
 $('export').onclick=()=>act(async()=>{
@@ -148,4 +154,3 @@ $('export').onclick=()=>act(async()=>{
   setTimeout(()=>URL.revokeObjectURL(a.href),3000)
   say('已导出剧名、集名及编号，不含原文和改编要求')
 })
-act(()=>openSeason())

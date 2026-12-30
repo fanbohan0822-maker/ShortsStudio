@@ -1,4 +1,5 @@
 from pathlib import Path
+from planner import validate_frames
 import shutil
 import sys,subprocess as sp,datetime,os
 base=Path(__file__).resolve().parent
@@ -35,6 +36,7 @@ def main():
         if flash=='black': vf+=f',fade=out:s={max(0,n-36)}:n=35'
         graph.append(f'[{i}:v]{vf},format=yuv420p,setsar=1,setpts=N/(30*TB)[v{i}]')
         total+=n
+    validate_frames(total)
     length=total/30
     captions=[]
     for j,(start,end,words) in enumerate(rows('lines.txt'),1):
@@ -59,6 +61,12 @@ def main():
     tmp=out/'rendering.mp4'
     args+=['-t',str(length),'-c:v','libx264','-threads','6','-crf','17','-preset','veryfast','-r','30','-pix_fmt','yuv420p','-movflags','+faststart',str(tmp)]
     sp.run(args,check=True,timeout=max(120,length*10))
+    progress=sp.check_output([ff,'-v','error','-progress','pipe:1','-i',str(tmp),
+                              '-map','0:v:0','-c','copy','-f','null','-'],timeout=60,text=True)
+    actual=[int(line.split('=')[1]) for line in progress.splitlines() if line.startswith('frame=')][-1]
+    validate_frames(actual)
+    if actual != total:
+        raise ValueError(f'成片 {actual} 帧与计划 {total} 帧不一致')
     tmp.rename(out/'Short.mp4')
     print('已导出', (out/'Short.mp4').resolve(),length,'秒')
 if __name__=='__main__':

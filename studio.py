@@ -30,6 +30,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         files = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
+                 "/planner.js": ("planner.js", "text/javascript"),
                  "/style.css": ("style.css", "text/css")}
         if not self.allowed() or self.path not in files:
             return self.reply({}, 404)

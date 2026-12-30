@@ -4,6 +4,7 @@ import sqlite3
 import uuid
 from contextlib import closing
 from pathlib import Path
+from planner import plan
 
 PAGE = 16384
 
@@ -52,6 +53,8 @@ class Store:
     def request(self, req):
         if not isinstance(req, dict):
             raise ValueError("请求格式错误")
+        if req.get("op") == "plan":
+            return plan(field(req, "story", 5000000), req.get("rules", []), self.limit)
         with closing(self.connect()) as db, db:
             db.execute("BEGIN IMMEDIATE")
             op = req.get("op")
@@ -92,6 +95,8 @@ class Store:
                 src = data["source"]
                 data["story"] = "".join(r[0] for r in db.execute(
                     "SELECT body FROM pages WHERE source=? ORDER BY n", (src,)))
+                if "rules" in data:
+                    data["draft"] = plan(data["story"], data["rules"], self.limit)
                 data["progress"] = dict(db.execute("SELECT done,total FROM sources WHERE id=?", (src,)).fetchone())
                 data["history"] = [dict(r) for r in db.execute(
                     "SELECT rev,stamp FROM revisions WHERE id=? ORDER BY rev DESC", (sid,))]
@@ -138,6 +143,14 @@ class Store:
             db.execute("INSERT INTO sources(id,total) VALUES(?,?)", (src, (len(story)+PAGE-1)//PAGE))
             db.executemany("INSERT INTO pages(source,n,body) VALUES(?,?,?)",
                            ((src, i//PAGE, story[i:i+PAGE]) for i in range(0, len(story), PAGE)))
+        if req.get("rules") is not None:
+            if "story" not in req and old:
+                story = "".join(row[0] for row in db.execute(
+                    "SELECT body FROM pages WHERE source=? ORDER BY n", (src,)))
+            draft = plan(story, req["rules"], self.limit)
+            if len(clean) != len(draft["items"]):
+                raise ValueError("目录与草案不一致，请重新拆集")
+            data["rules"] = draft["rules"]
         db.execute("INSERT INTO revisions(id,rev,source,data) VALUES(?,?,?,?)",
                    (sid, rev+1, src, json.dumps(data, ensure_ascii=False)))
         return dict(id=sid, rev=rev+1)
