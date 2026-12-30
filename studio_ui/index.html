@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>整季管理 · ShortsStudio</title><link rel="stylesheet" href="/style.css">
+<body>
+<header><b><i>▶</i> ShortsStudio</b><span>整季管理</span><a href="http://127.0.0.1:1241/" rel="noreferrer">ArcReel ↗</a></header>
+<div class="layout">
+<aside><button id="new" class="primary">＋ 新建项目</button>
+<h3>我的项目</h3><div id="list"></div>
+<details id="archiveList"><summary>已归档</summary><div id="archived"></div></details></aside>
+<main>
+<div class="bar"><div><small id="tag">新建项目</small><h1 id="heading">创建第一季</h1></div>
+<button class="primary" id="save">保存版本</button></div>
+<div id="tools" hidden><select aria-label="版本记录" id="history"></select>
+<button id="restore">复制此版本</button><button id="next">＋ 新建季</button>
+<button id="archive">归档</button><button id="export">导出清单</button></div>
+<div id="msg" role="status"></div>
+<fieldset id="editor">
+<section><div class="row"><label>剧名<input id="title" maxlength="120" placeholder="输入作品名称"></label>
+<label>季号<input type="number" id="season" min="1" max="999" value="1"></label></div>
+<label>改编要求<textarea id="brief" rows="3" maxlength="20000" placeholder="目标观众、语言、画风、必须保留的情节…"></textarea></label></section>
+<section><div class="bar"><h2>故事原文</h2><button id="load">导入 UTF-8 文本</button><input hidden type="file" id="file" accept=".txt,.md"></div>
+<textarea id="story" aria-label="故事原文" rows="10" placeholder="粘贴故事、小说章节或情景。保存后在本机建立原文索引。"></textarea>
+<div class="bar"><small id="chars"></small><small id="progress"></small></div></section>
+<section><div class="bar"><h2 id="count">分集目录</h2><button id="add">＋ 添加一集</button></div>
+<div id="episodes"></div></section>
+</fieldset>
+<footer>仅本机保存 · 每集 ≤ 70 秒 · 整季统一上线 · 当前未连接生成或发布服务</footer>
+</main></div><script src="/app.js"></script></body></html>
