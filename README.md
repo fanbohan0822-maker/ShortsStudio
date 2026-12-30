@@ -53,6 +53,17 @@ python -X utf8 -m unittest -v
 - [E02 · The New Owner](E02) 是可复制的故事和剪辑模板，尚未制作成片。
 - Git 只保存经过筛选的项目文件。原始媒体、小说原文、生成结果、软件二进制和凭据留在本地。单独克隆仓库后，渲染 E01/E02 原内容需要自行配齐对应素材。
 
+## 导入本机 ArcReel
+
+先在 ArcReel 1.2.0 建好项目和集，为目标集建立空白正式脚本。按上文设置临时令牌。将示例中的 my-project 换成项目标识。先预检，再写入。
+
+```powershell
+python -X utf8 arc_import.py E01 my-project 1
+python -X utf8 arc_import.py E01 my-project 1 --apply
+```
+
+仅连接本机 1241 端口。按文件内容复用素材，按镜头与音频操作生成时间线名称。串行重跑时保留同名已编辑版本，请勿并发导入或重命名后重跑。只写初始空时间线。预检只统计缺少的素材，不验证脚本与源片时长。视频按入点 0 裁切，原声静音。最大正增益归零并保留相对音量。字幕、推镜和转场仍用本地剪辑器处理。用完撤销令牌。
+
 ## 参与贡献
 
 欢迎改进代码、文档和示例。登录 GitHub 后，[Fork 本仓库](https://github.com/fanbohan0822-maker/ShortsStudio/fork)，在自己的分支提交修改，再向本仓库的 `main` 分支发起 [Pull Request](https://github.com/fanbohan0822-maker/ShortsStudio/pulls)。请简述改动目的和验证结果。提交前检查差异，避免包含凭据、私人素材或未公开的剧本。
