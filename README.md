@@ -16,6 +16,8 @@
 
 ## 快速验证
 
+可选的 [ArcReel 分集验证](check_arc.py) 依赖独立运行的 ArcReel 1.2.0。仅在本机 127.0.0.1 的 1241 端口测试。将临时外部访问令牌放入当前进程的 `ARCREEL_TOKEN` 环境变量后运行 `python -X utf8 check_arc.py`。每次创建一个保留在本机的示例项目，按给定切点拆分并读回自编文本。完成后撤销临时令牌。此验证不调用模型。
+
 本地使用 Windows、Python 3.12 和 FFmpeg 9.0.2 验证。剪辑器只用 Python 标准库。FFmpeg 需要支持 libx264、AAC、subtitles（libass）和 zoompan。
 
 首次获取代码时，运行以下命令。
