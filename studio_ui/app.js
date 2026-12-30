@@ -33,7 +33,7 @@ function change() {
 function leave() { return !dirty || confirm('放弃尚未保存的修改？') }
 window.onbeforeunload = e => { if(dirty) {e.preventDefault(); e.returnValue = true} }
 $('editor').oninput = event => {
-  if (!event.target.closest('#roles')) change()
+  if (!event.target.closest('#roles,#memory')) change()
 }
 function insert(i) {
   if(episodes.length >= 100) return say('每季最多 100 集', true)
@@ -44,6 +44,7 @@ function insert(i) {
 function draw() {
   for(const ep of episodes) if(!ep.id) ep.id=newId()
   syncRoles()
+  refreshMemory()
   $('count').textContent = '分集目录 · '+episodes.length+' / 100'
   $('episodes').replaceChildren()
   episodes.forEach((ep,i) => {
@@ -96,6 +97,8 @@ async function openSeason(id, parent=null) {
   epoch++
   episodes = data.episodes || []
   cast=data.cast||[]
+  memory=data.memory||[]
+  memoryIndex=0
   activeRole=cast[0]
   activeLook=activeRole?.looks[0]
   $('castNote').textContent=''
@@ -116,9 +119,13 @@ async function openSeason(id, parent=null) {
   await refresh()
 }
 async function save(archive=false) {
+  if(memoryEdit) {
+    $('inspector').scrollIntoView({block:'center'})
+    throw Error('请先锁定或撤回正在编辑的记忆事件')
+  }
   if(stale) throw Error('原文或标记已变更，请先重新拆集或转为手动目录')
   const data = {id:current.id,parent:current.parent,rev:current.rev,title:$('title').value,
-    rules:draft ? draft.rules : null,cast,
+    rules:draft ? draft.rules : null,cast,memory,
     season:Number($('season').value),brief:$('brief').value,episodes,
     archived:archive?!current.archived:current.archived}
   if(current.story!==$('story').value) data.story=$('story').value
@@ -136,6 +143,7 @@ $('restore').onclick=()=>act(async()=>{
   if(!leave()) return
   const old=await api('open',{id:current.id,version:Number($('history').value)})
   old.cast??=[]
+  old.memory??=[]
   await api('save',{...old,rev:current.rev,archived:current.archived})
   await openSeason(current.id)
   say('已复制为新版本，历史记录已保留')

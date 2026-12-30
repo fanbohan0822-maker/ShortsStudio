@@ -74,6 +74,7 @@ function invalidate() {
   }
   markedStory=storyBox.value
   stale=true
+  if(!memoryEdit) refreshMemory()
   updatePanel()
 }
 storyBox.addEventListener('input',invalidate)

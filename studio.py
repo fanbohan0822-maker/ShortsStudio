@@ -41,6 +41,8 @@ class Handler(BaseHTTPRequestHandler):
         files = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
                  "/planner.js": ("planner.js", "text/javascript"),
                  "/cast.js": ("cast.js", "text/javascript"),
+                 "/continuity.js": ("continuity.js", "text/javascript"),
+                 "/memory.js": ("memory.js", "text/javascript"),
                  "/roles.js": ("roles.js", "text/javascript"),
                  "/style.css": ("style.css", "text/css")}
         if not self.allowed() or self.path not in files:

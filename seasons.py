@@ -14,6 +14,36 @@ def uid():
     return uuid.uuid4().hex
 
 
+def validate_memory(records):
+    # Keep disconnected manual notes for explicit rebinding after a re-plan.
+    if not isinstance(records, list) or len(records) > 10000:
+        raise ValueError("记忆记录格式错误或超过一万条")
+    seen = set()
+    for record in records:
+        if not isinstance(record, dict):
+            raise ValueError("记忆记录格式无效")
+        ep = field(record, "ep", 32, True)
+        shot, time = record["shot"], record["time"]
+        if uuid.UUID(hex=ep).hex != ep or type(shot) is not int or not 0 <= shot <= 1000:
+            raise ValueError("记忆来源无效")
+        if (ep, shot) in seen:
+            raise ValueError("同一镜头不能重复锁定")
+        seen.add((ep, shot))
+        if time is not None and (type(time) is not int or not 0 <= time <= 200):
+            raise ValueError("故事时间无效")
+        field(record, "source", 5000000)
+        events = record["events"]
+        if not isinstance(events, list) or len(events) > 100:
+            raise ValueError("单镜最多 100 条事件")
+        for event in events:
+            if event["kind"] not in ("伤势","道具","关系","角色知情","观众知情","伏笔"):
+                raise ValueError("事件类别无效")
+            if event["op"] not in ("set", "check"):
+                raise ValueError("事件类型无效")
+            field(event, "key", 160, True)
+            field(event, "value", 160, True)
+
+
 def field(obj, key, limit, required=False):
     val = obj.get(key, "")
     if not isinstance(val, str) or len(val) > limit or (required and not val.strip()):
@@ -160,6 +190,10 @@ class Store:
         if "cast" not in req and old and old.get("cast"):
             raise ValueError("请刷新工作台后再保存角色库")
         data["cast"] = req.get("cast", [])
+        if "memory" not in req and old and old.get("memory"):
+            raise ValueError("请刷新工作台，防止覆盖已锁定的记忆")
+        data["memory"] = req.get("memory", [])
+        validate_memory(data["memory"])
         validate_cast(db, data["cast"], clean, draft if "rules" in data else None)
         db.execute("INSERT INTO revisions(id,rev,source,data) VALUES(?,?,?,?)",
                    (sid, rev+1, src, json.dumps(data, ensure_ascii=False)))

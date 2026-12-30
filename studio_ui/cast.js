@@ -276,4 +276,3 @@ function showCast() {
   }))
   card.append(actions)
 }
-act(()=>openSeason())

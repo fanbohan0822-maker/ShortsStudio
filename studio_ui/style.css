@@ -39,3 +39,16 @@ input,textarea{width:100%;margin-top:7px;font-size:15px}textarea{resize:vertical
 .asset img,.asset audio{max-width:100%;max-height:140px}
 .asset input{font-size:12px;padding:5px}
 @media(max-width:920px){#castBody,.assets{grid-template-columns:minmax(0,1fr)}#roster{max-height:164px}}
+#memorySummary{color:#88e3c0}
+#issues{max-height:320px;overflow:auto}
+#issues article{border-left:3px solid #eab974;padding:12px;background:#25272a;margin-bottom:10px}
+#issues article>*{margin:4px 6px;overflow-wrap:anywhere}
+#issues strong,#issues small{display:block}
+#issues span,#inspector p{color:#bfcbd0;font-size:14px}
+#inspector h3{font-size:16px;color:#cde5de;margin:16px 0 10px}
+#inspector blockquote{background:#111719;border-radius:8px;padding:14px;margin:10px 0;overflow-wrap:anywhere;max-height:150px;overflow:auto}
+#inspector .states{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;font-size:14px;align-items:center;max-height:300px;overflow:auto;overflow-wrap:anywhere}
+.states button{padding:6px;font-size:13px;color:#a3eed2}
+.event{display:grid;grid-template-columns:110px 1fr 80px 1fr auto;gap:6px;margin:8px 0}
+.event input,.event select{min-width:0;margin:0;padding:8px}
+@media(max-width:930px){.event{grid-template-columns:110px 1fr}.event button{grid-column:2}}
