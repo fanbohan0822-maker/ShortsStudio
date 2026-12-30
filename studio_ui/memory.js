@@ -167,4 +167,3 @@ $('roles').addEventListener('change',()=>{if(!memoryEdit) refreshMemory()})
 $('roles').addEventListener('click',e=>{
   if(e.target.tagName==='BUTTON'&&!memoryEdit) refreshMemory()
 })
-act(()=>openSeason())

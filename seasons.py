@@ -5,6 +5,7 @@ import uuid
 from contextlib import closing
 from pathlib import Path
 from planner import plan
+import pricing
 from cast import candidates, store_media, validate_cast
 
 PAGE = 16384
@@ -87,6 +88,17 @@ class Store:
             raise ValueError("请求格式错误")
         if req.get("op") == "plan":
             return plan(field(req, "story", 5000000), req.get("rules", []), self.limit)
+        if req.get("op") == "quote":
+            story = field(req, "story", 5000000)
+            if req.get("textOnly"):
+                return pricing.quote(req)
+            draft = plan(story, req["rules"], self.limit) if req.get("rules") is not None else None
+            episodes = req["episodes"]
+            if len(episodes)>self.limit or (draft and len(draft["items"])!=len(episodes)):
+                raise ValueError("请先更新分集目录")
+            with closing(self.connect()) as db:
+                validate_cast(db, req["cast"], episodes, draft)
+            return pricing.quote(dict(req, draft=draft))
         if req.get("op") == "candidates":
             return candidates(field(req, "story", 5000000))
         with closing(self.connect()) as db, db:
@@ -193,6 +205,10 @@ class Store:
         if "memory" not in req and old and old.get("memory"):
             raise ValueError("请刷新工作台，防止覆盖已锁定的记忆")
         data["memory"] = req.get("memory", [])
+        if "pricing" not in req and old and old.get("pricing"):
+            raise ValueError("请刷新工作台，避免覆盖报价")
+        data["pricing"] = req.get("pricing", {})
+        pricing.validate(data["pricing"])
         validate_memory(data["memory"])
         validate_cast(db, data["cast"], clean, draft if "rules" in data else None)
         db.execute("INSERT INTO revisions(id,rev,source,data) VALUES(?,?,?,?)",

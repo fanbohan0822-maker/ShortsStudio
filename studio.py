@@ -43,6 +43,7 @@ class Handler(BaseHTTPRequestHandler):
                  "/cast.js": ("cast.js", "text/javascript"),
                  "/continuity.js": ("continuity.js", "text/javascript"),
                  "/memory.js": ("memory.js", "text/javascript"),
+                 "/pricing.js": ("pricing.js", "text/javascript"),
                  "/roles.js": ("roles.js", "text/javascript"),
                  "/style.css": ("style.css", "text/css")}
         if not self.allowed() or self.path not in files:

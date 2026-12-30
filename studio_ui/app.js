@@ -26,6 +26,7 @@ function button(label, fn) {
   return b
 }
 function change() {
+  invalidateQuote()
   dirty = true
   say('有未保存的修改')
   $('chars').textContent = $('story').value.length.toLocaleString()+' 字符'
@@ -98,6 +99,7 @@ async function openSeason(id, parent=null) {
   episodes = data.episodes || []
   cast=data.cast||[]
   memory=data.memory||[]
+  loadPricing(data.pricing)
   memoryIndex=0
   activeRole=cast[0]
   activeLook=activeRole?.looks[0]
@@ -125,7 +127,7 @@ async function save(archive=false) {
   }
   if(stale) throw Error('原文或标记已变更，请先重新拆集或转为手动目录')
   const data = {id:current.id,parent:current.parent,rev:current.rev,title:$('title').value,
-    rules:draft ? draft.rules : null,cast,memory,
+    rules:draft ? draft.rules : null,cast,memory,pricing:prices,
     season:Number($('season').value),brief:$('brief').value,episodes,
     archived:archive?!current.archived:current.archived}
   if(current.story!==$('story').value) data.story=$('story').value
@@ -144,6 +146,7 @@ $('restore').onclick=()=>act(async()=>{
   const old=await api('open',{id:current.id,version:Number($('history').value)})
   old.cast??=[]
   old.memory??=[]
+  old.pricing??={}
   await api('save',{...old,rev:current.rev,archived:current.archived})
   await openSeason(current.id)
   say('已复制为新版本，历史记录已保留')
