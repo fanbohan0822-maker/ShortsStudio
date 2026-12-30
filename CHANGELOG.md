@@ -2,6 +2,10 @@
 
 项目方向与下一阶段验收条件见[开发计划](docs/roadmap.md)。
 
+## 整季发行规划
+
+明确每季统一上线、初期最多 100 集、单集最多 70 秒。记录跨集连续性、成本、缺集拦截和上线核验的建议验收条件。本次仅更新计划。
+
 ## 2026-12-30 · 即梦短剧 CLI 验证
 
 已验证 Windows 版 `jimeng-novel` 1.0.26 与 `jimeng-drama` Skill。登录后用 `jimeng-novel status`、`jimeng-novel account get`、`jimeng-novel model list --type image` 和 `jimeng-novel model list --type video` 做本地只读检查。模型可列出不代表有生成权限。当前 Skill 要求按批报价、确认后再提交。尚未接入 ShortsStudio 或测试付费生成。请勿提交账号响应、授权链接或凭据。
