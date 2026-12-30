@@ -2,6 +2,10 @@
 
 项目方向与下一阶段验收条件见[开发计划](docs/roadmap.md)。
 
+## 2026-12-30 · 即梦短剧 CLI 验证
+
+已验证 Windows 版 `jimeng-novel` 1.0.26 与 `jimeng-drama` Skill。登录后用 `jimeng-novel status`、`jimeng-novel account get`、`jimeng-novel model list --type image` 和 `jimeng-novel model list --type video` 做本地只读检查。模型可列出不代表有生成权限。当前 Skill 要求按批报价、确认后再提交。尚未接入 ShortsStudio 或测试付费生成。请勿提交账号响应、授权链接或凭据。
+
 ## 2026-12-30 · 可重复导入 ArcReel
 
 新增本机素材预检与时间线导入工具。E01 串行重复执行后读回 14 份素材、1 条时间线，10 个镜头顺序一致，4 段音频，总时长 37.5 秒。已有相同素材的另一项目预检需上传 0 个文件。
