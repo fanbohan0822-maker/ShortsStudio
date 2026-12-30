@@ -3,6 +3,8 @@ import json
 import sqlite3
 import sys
 import webbrowser
+import re
+from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -21,6 +23,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; base-uri 'none'")
+        self.send_header("Cross-Origin-Resource-Policy", "same-origin")
         self.send_header("Content-Length", str(len(raw)))
         self.end_headers()
         self.wfile.write(raw)
@@ -29,8 +32,16 @@ class Handler(BaseHTTPRequestHandler):
         return self.headers.get("Host") == f"{HOST}:{self.server.server_port}"
 
     def do_GET(self):
+        if self.allowed() and re.fullmatch("/media/[0-9a-f]{64}", self.path):
+            with closing(self.server.store.connect()) as db:
+                row = db.execute("SELECT body,mime FROM media WHERE id=?", (self.path[7:],)).fetchone()
+            if row:
+                return self.reply(row[0], mime=row[1])
+            return self.reply({}, 404)
         files = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
                  "/planner.js": ("planner.js", "text/javascript"),
+                 "/cast.js": ("cast.js", "text/javascript"),
+                 "/roles.js": ("roles.js", "text/javascript"),
                  "/style.css": ("style.css", "text/css")}
         if not self.allowed() or self.path not in files:
             return self.reply({}, 404)
@@ -47,7 +58,9 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < size <= 32_000_000:
                 raise ValueError("请检查文件大小")
             result = self.server.store.request(json.loads(self.rfile.read(size)))
-        except (ValueError, TypeError, OverflowError, sqlite3.ProgrammingError) as exc:
+        except (KeyError, TypeError, AttributeError, OverflowError, sqlite3.ProgrammingError):
+            return self.reply({"error":"请求格式有误，请检查角色和素材"}, 400)
+        except ValueError as exc:
             return self.reply({"error": str(exc)}, 400)
         except sqlite3.Error:
             return self.reply({"error": "本机数据库不可用，请检查磁盘后重试"}, 503)

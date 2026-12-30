@@ -121,13 +121,22 @@ $('plan').onclick=()=>act(async()=>{
   try {
     if(rules.some(r=>r.review)) throw Error('标记所在段落已被修改。请展开「调整分集边界与对白」，移除或重新应用标记。')
     const result=await api('plan',{story:storyBox.value,rules})
+    const candidates=await api('candidates',{story:storyBox.value})
+    const previous=new Map(episodes.map((e,i)=>[e.id,draft?.items[i]]))
     const reuse=new Map()
     draft?.items.forEach((item,i)=>{
       if(!reuse.has(item.key)) reuse.set(item.key,[])
       reuse.get(item.key).push(episodes[i])
     })
-    episodes=result.items.map(item=>reuse.get(item.key)?.shift()||{title:''})
+    episodes=result.items.map(item=>reuse.get(item.key)?.shift()||{title:'',id:newId()})
     resetPlan(result)
+    const scan=new Set()
+    for(const [i,ep] of episodes.entries()) {
+      const old=previous.get(ep.id)
+      if(!old) scan.add(ep.id)
+      else if(reconcileShots(cast,ep.id,old,result.items[i])) scan.add(ep.id)
+    }
+    applyCandidates(candidates,scan)
     draw(); change()
     $('report').append(el('p','请检查下方分集并点击「保存版本」。'))
   } catch(e) {
@@ -135,4 +144,3 @@ $('plan').onclick=()=>act(async()=>{
     throw e
   }
 })
-act(()=>openSeason())

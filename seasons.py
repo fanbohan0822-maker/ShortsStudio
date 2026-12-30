@@ -5,6 +5,7 @@ import uuid
 from contextlib import closing
 from pathlib import Path
 from planner import plan
+from cast import candidates, store_media, validate_cast
 
 PAGE = 16384
 
@@ -28,6 +29,7 @@ class Store:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with closing(self.connect()) as db:
             db.executescript("""
+                CREATE TABLE IF NOT EXISTS media(id TEXT PRIMARY KEY, mime TEXT, body BLOB);
                 CREATE TABLE IF NOT EXISTS sources(
                     id TEXT PRIMARY KEY, total INTEGER, done INTEGER DEFAULT 0);
                 CREATE TABLE IF NOT EXISTS pages(
@@ -55,9 +57,13 @@ class Store:
             raise ValueError("请求格式错误")
         if req.get("op") == "plan":
             return plan(field(req, "story", 5000000), req.get("rules", []), self.limit)
+        if req.get("op") == "candidates":
+            return candidates(field(req, "story", 5000000))
         with closing(self.connect()) as db, db:
             db.execute("BEGIN IMMEDIATE")
             op = req.get("op")
+            if op == "media":
+                return store_media(db, req)
             if op == "list":
                 rows = db.execute("""SELECT r.* FROM revisions r JOIN
                     (SELECT id, MAX(rev) rev FROM revisions GROUP BY id) USING(id,rev)
@@ -151,6 +157,10 @@ class Store:
             if len(clean) != len(draft["items"]):
                 raise ValueError("目录与草案不一致，请重新拆集")
             data["rules"] = draft["rules"]
+        if "cast" not in req and old and old.get("cast"):
+            raise ValueError("请刷新工作台后再保存角色库")
+        data["cast"] = req.get("cast", [])
+        validate_cast(db, data["cast"], clean, draft if "rules" in data else None)
         db.execute("INSERT INTO revisions(id,rev,source,data) VALUES(?,?,?,?)",
                    (sid, rev+1, src, json.dumps(data, ensure_ascii=False)))
         return dict(id=sid, rev=rev+1)
