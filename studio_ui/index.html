@@ -74,8 +74,16 @@
 <section><div class="bar"><h2 id="count">分集目录</h2><button id="add">＋ 添加一集</button></div>
 <div id="episodes"></div></section>
 </fieldset>
+<section><h2>整季交付 · YouTube</h2>
+<select id="deliveryMode" aria-label="交付方式"><option value="export">仅导出本机清单</option><option value="private">私享上传</option><option value="schedule">整季定时公开</option></select>
+<div id="deliveryOptions" hidden>
+<select id="deliveryKids" aria-label="观众类型"><option value="">选择整季观众类型</option><option value="no">非面向儿童</option><option value="yes">面向儿童</option></select>
+<input id="deliveryTime" type="datetime-local" aria-label="本机时区公开时间" hidden>
+<label>整季通用说明<textarea id="deliveryDescription" maxlength="1200"></textarea></label>
+<small>使用电脑所在时区，视频标记为 AI 合成。首次连接需要 Google 桌面应用授权。</small></div>
+<button id="deliver">核对并交付</button><pre id="deliveryReport"></pre></section>
 <footer>仅本机保存 · 每集 ≤ 70 秒 · 整季统一上线 · 即梦按批授权生成</footer>
 </main></div><script src="/app.js"></script><script src="/planner.js"></script>
 <script src="/roles.js"></script><script src="/cast.js"></script>
 <script src="/continuity.js"></script><script src="/memory.js"></script>
-<script src="/production.js"></script><script src="/queue.js"></script><script src="/writer.js"></script><script src="/pricing.js"></script><script src="/providers.js"></script></body></html>
+<script src="/production.js"></script><script src="/queue.js"></script><script src="/writer.js"></script><script src="/publish.js"></script><script src="/pricing.js"></script><script src="/providers.js"></script></body></html>

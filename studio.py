@@ -9,6 +9,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from writer import generate
+from publishing import publish
 from season_queue import SeasonQueue
 from finishing import finish
 from production import LOCK, batch
@@ -48,6 +49,7 @@ class Handler(BaseHTTPRequestHandler):
                  "/cast.js": ("cast.js", "text/javascript"),
                  "/continuity.js": ("continuity.js", "text/javascript"),
                  "/memory.js": ("memory.js", "text/javascript"),
+                 "/publish.js": ("publish.js", "text/javascript"),
                  "/queue.js": ("queue.js", "text/javascript"),
                  "/production.js": ("production.js", "text/javascript"),
                  "/writer.js": ("writer.js", "text/javascript"),
@@ -70,7 +72,9 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < size <= 32_000_000:
                 raise ValueError("请检查文件大小")
             request = json.loads(self.rfile.read(size))
-            if request.get("op") == "seasonQueue":
+            if request.get("op") == "youtube":
+                result = publish(self.server.queue, request)
+            elif request.get("op") == "seasonQueue":
                 result = self.server.queue.request(request)
             elif request.get("op") in ("production","finishEpisode"):
                 with LOCK:

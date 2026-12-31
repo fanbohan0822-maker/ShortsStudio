@@ -114,6 +114,10 @@ async function openSeason(id, parent=null) {
   $('progress').textContent = ''
   scripts=data.scripts||{}
   showScripts()
+  $('deliveryReport').replaceChildren()
+  $('deliveryMode').value='export'
+  $('deliveryMode').onchange()
+  for(const id of ['deliveryKids','deliveryTime','deliveryDescription']) $(id).value=''
   refreshProduction()
   resetQueue()
   resetPlan(data.draft)
