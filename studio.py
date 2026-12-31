@@ -8,6 +8,7 @@ from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from writer import generate
 from providers import discover
 from seasons import Store
 
@@ -44,6 +45,7 @@ class Handler(BaseHTTPRequestHandler):
                  "/cast.js": ("cast.js", "text/javascript"),
                  "/continuity.js": ("continuity.js", "text/javascript"),
                  "/memory.js": ("memory.js", "text/javascript"),
+                 "/writer.js": ("writer.js", "text/javascript"),
                  "/providers.js": ("providers.js", "text/javascript"),
                  "/pricing.js": ("pricing.js", "text/javascript"),
                  "/roles.js": ("roles.js", "text/javascript"),
@@ -63,7 +65,9 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < size <= 32_000_000:
                 raise ValueError("请检查文件大小")
             request = json.loads(self.rfile.read(size))
-            if request.get("op") in ("catalog", "describe"):
+            if request.get("op") == "writeEpisode":
+                result = generate(request["context"])
+            elif request.get("op") in ("catalog", "describe"):
                 result = discover(request)
             else:
                 result = self.server.store.request(request)

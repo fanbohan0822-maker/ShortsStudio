@@ -112,6 +112,8 @@ async function openSeason(id, parent=null) {
   $('history').replaceChildren(...(data.history||[]).map(h=>new Option('版本 '+h.rev+' · '+h.stamp+' UTC',h.rev)))
   $('restore').disabled = data.rev===1
   $('progress').textContent = ''
+  scripts=data.scripts||{}
+  showScripts()
   resetPlan(data.draft)
   draw()
   change()
@@ -127,7 +129,7 @@ async function save(archive=false) {
   }
   if(stale) throw Error('原文或标记已变更，请先重新拆集或转为手动目录')
   const data = {id:current.id,parent:current.parent,rev:current.rev,title:$('title').value,
-    rules:draft ? draft.rules : null,cast,memory,pricing:prices,
+    rules:draft ? draft.rules : null,cast,memory,scripts,pricing:prices,
     season:Number($('season').value),brief:$('brief').value,episodes,
     archived:archive?!current.archived:current.archived}
   if(current.story!==$('story').value) data.story=$('story').value

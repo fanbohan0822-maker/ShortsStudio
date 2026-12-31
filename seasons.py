@@ -5,6 +5,7 @@ import uuid
 from contextlib import closing
 from pathlib import Path
 from planner import plan
+from writer import validate_script
 import pricing
 from cast import candidates, store_media, validate_cast
 
@@ -184,6 +185,16 @@ class Store:
         data = dict(project=project, title=field(req, "title", 120, True).strip(),
                     season=season, episodes=clean, archived=req.get("archived") is True,
                     brief=field(req, "brief", 20000), scope="local")
+        scripts = req.get("scripts", (old or {}).get("scripts", {}))
+        if not isinstance(scripts, dict):
+            raise ValueError("剧本格式有误")
+        data["scripts"] = {}
+        for eid, script in scripts.items():
+            if eid in ids:
+                fingerprint = script.get("fingerprint", "")
+                if len(fingerprint) != 64 or any(c not in "0123456789abcdef" for c in fingerprint):
+                    raise ValueError("剧本版本标识有误")
+                data["scripts"][eid] = dict(validate_script(script), fingerprint=fingerprint)
         src = old["source"] if old else None
         if "story" in req or not src:
             story = field(req, "story", 5000000)
