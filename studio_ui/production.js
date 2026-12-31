@@ -14,7 +14,7 @@ async function production(action){
     if(!confirm('授权本批 '+keys.length+' 个节点生成？即梦报价 '+record.total+' 积分，报价时余额 '+record.balance+' 积分。')) return
     await call(action,{price:record.price})
     report.textContent='已提交，可查询并下载结果。'
-    return
+    return true
   }
   const {keys,record}=await call(action)
   report.textContent=[keys.length+' 个节点',record.total==null?'待询价':'报价 '+record.total+' 积分 / 余额 '+record.balance+' 积分',

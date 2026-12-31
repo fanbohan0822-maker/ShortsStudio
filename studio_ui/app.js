@@ -115,6 +115,7 @@ async function openSeason(id, parent=null) {
   scripts=data.scripts||{}
   showScripts()
   refreshProduction()
+  resetQueue()
   resetPlan(data.draft)
   draw()
   change()

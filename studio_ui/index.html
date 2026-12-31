@@ -47,6 +47,9 @@
 </section>
 <section><div class="bar"><h2>AI 编剧与智能分镜</h2><button id="writeSeason">编写或更新整季剧本</button></div>
 <p id="writerNote" role="status">按分集草案逐集调用本机文字模型，完成一集即保存。</p><div id="scriptList"></div></section>
+<section><h2>整季制作队列</h2><p>启动后按集同步提示词并询价，自动取件、配音、剪辑和质检。</p>
+<div class="bar"><button id="queueStart">启动或继续整季</button><button id="queuePause">当前操作后暂停</button></div>
+<div id="queueStatus"></div></section>
 <section><h2>即梦素材生成</h2><select id="productionEpisode" aria-label="制作分集"></select>
 <select id="productionStage" aria-label="生成阶段"><option value="assets">角色与场景图</option><option value="clips">镜头视频</option></select>
 <div class="bar"><button data-production="preview">查看批次</button><button data-production="quote">同步提示词并询价</button>
@@ -75,4 +78,4 @@
 </main></div><script src="/app.js"></script><script src="/planner.js"></script>
 <script src="/roles.js"></script><script src="/cast.js"></script>
 <script src="/continuity.js"></script><script src="/memory.js"></script>
-<script src="/production.js"></script><script src="/writer.js"></script><script src="/pricing.js"></script><script src="/providers.js"></script></body></html>
+<script src="/production.js"></script><script src="/queue.js"></script><script src="/writer.js"></script><script src="/pricing.js"></script><script src="/providers.js"></script></body></html>

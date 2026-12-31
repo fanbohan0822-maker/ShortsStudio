@@ -9,6 +9,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from writer import generate
+from season_queue import SeasonQueue
 from finishing import finish
 from production import LOCK, batch
 from providers import discover
@@ -47,6 +48,7 @@ class Handler(BaseHTTPRequestHandler):
                  "/cast.js": ("cast.js", "text/javascript"),
                  "/continuity.js": ("continuity.js", "text/javascript"),
                  "/memory.js": ("memory.js", "text/javascript"),
+                 "/queue.js": ("queue.js", "text/javascript"),
                  "/production.js": ("production.js", "text/javascript"),
                  "/writer.js": ("writer.js", "text/javascript"),
                  "/providers.js": ("providers.js", "text/javascript"),
@@ -68,7 +70,9 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < size <= 32_000_000:
                 raise ValueError("请检查文件大小")
             request = json.loads(self.rfile.read(size))
-            if request.get("op") in ("production","finishEpisode"):
+            if request.get("op") == "seasonQueue":
+                result = self.server.queue.request(request)
+            elif request.get("op") in ("production","finishEpisode"):
                 with LOCK:
                     season = self.server.store.request(dict(op="open", id=request["id"]))
                     if season["rev"] != request["rev"]:
@@ -104,6 +108,7 @@ if __name__ == "__main__":
             sys.exit(0)
         raise
     server.store = Store(ROOT/"projects"/"studio.sqlite")
+    server.queue = SeasonQueue(ROOT/"projects"/"production",server.store)
     print(f"http://{HOST}:{PORT}/", flush=True)
     if "--open" in sys.argv:
         webbrowser.open(f"http://{HOST}:{PORT}/")
