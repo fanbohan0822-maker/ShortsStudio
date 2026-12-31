@@ -17,6 +17,7 @@ async function production(action){
     return true
   }
   const {keys,record}=await call(action)
+  if(record.reused){report.textContent="已复用现有素材 · 新增 0 积分";return}
   report.textContent=[keys.length+' 个节点',record.total==null?'待询价':'报价 '+record.total+' 积分 / 余额 '+record.balance+' 积分',
     record.submitted?'已记录提交':'',record.directory?'已取回 '+record.files.length+' 项 · '+record.directory:'',keys.join('、')].filter(Boolean).join('\n')
 }

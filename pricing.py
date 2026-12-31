@@ -1,5 +1,6 @@
 """Offline price estimates. No provider calls or payment credentials."""
 import hashlib
+from production import video_seconds
 import json
 import re
 from datetime import date
@@ -69,7 +70,7 @@ def cost(rate, amount):
         return (units*number(rate["price"])).quantize(Decimal("0.000001"),rounding=ROUND_CEILING)
 
 
-def jobs(draft, cast, char_count, episodes, jimeng=False):
+def jobs(draft, cast, char_count, episodes, jimeng=False, model=None):
     yield "text",0,0,"原文分析",Decimal(char_count),0
     yield "other",0,0,"整季固定费用",Decimal(1),0
     indices = {ep["id"]:i for i,ep in enumerate(episodes,1)}
@@ -90,7 +91,7 @@ def jobs(draft, cast, char_count, episodes, jimeng=False):
             seconds=Decimal(part["frames"])/30
             if jimeng:
                 yield "look",ep,shot,"场景参考图",Decimal(1),0
-                seconds=seconds.to_integral_value(rounding=ROUND_CEILING)
+                seconds=Decimal(video_seconds(part['frames'],model))
             yield "video",ep,shot,"镜头生成",seconds,0
         yield "voice",ep,0,"整集配音",Decimal(item["frames"])/30,0
 
@@ -133,7 +134,7 @@ def estimate(config, draft, cast, chars, episodes, alternative=False, today=None
     jimeng=rates.get("video",{}).get("provider")=="即梦"
     if jimeng and not rates.get("look",{}).get("enabled"):
         issues.append("即梦角色和场景参考图费用未知，请勾选角色定稿")
-    for kind,ep,shot,label,quantity,reuse in jobs(draft,cast,chars,episodes,jimeng):
+    for kind,ep,shot,label,quantity,reuse in jobs(draft,cast,chars,episodes,jimeng,rates.get('video',{}).get('model')):
         rate=rates.get(kind,{})
         if not rate.get("enabled"):
             continue

@@ -6,6 +6,24 @@ from production import batch, plan
 
 
 class ProductionTest(unittest.TestCase):
+    def test_mini_duration_and_existing_clip(self):
+        from production import video_seconds, batch_folder
+        self.assertEqual(video_seconds(126,'Seedance_2.0_mini'),4)
+        self.assertEqual(video_seconds(126,'Seedance_2.5_flash'),5)
+        rate=dict(model='Seedance_2.0_mini',resolution='720p',provider='即梦')
+        season=dict(id='s',episodes=[dict(id='e')],pricing=dict(rates=dict(video=rate,look=rate)),
+                    draft=dict(items=[dict(shots=[dict(frames=126)])]),
+                    scripts={'e':dict(shots=[dict(prompt='站台',camera='固定')])})
+        with TemporaryDirectory() as root:
+            folder=batch_folder(Path(root)/'s'/'e',plan(season,'e'))
+            folder.mkdir(parents=True)
+            (folder/'reuse.flag').touch()
+            (folder/'clips.done').touch()
+            req=dict(episode='e',stage='clips',action='preview')
+            self.assertTrue(batch(Path(root),season,req)['record']['reused'])
+            with self.assertRaises(ValueError):
+                batch(Path(root),season,dict(req,action='submit'))
+
     def test_two_batches(self):
         rate=dict(model='demo',resolution='720p',provider='即梦')
         season=dict(id='season',title='雨',episodes=[dict(id='ep')],pricing=dict(

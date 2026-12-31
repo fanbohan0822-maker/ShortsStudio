@@ -63,6 +63,14 @@ function loadPricing(config) {
     const r=prices.rates[key]={enabled:key==='video',provider:'',model:'',resolution:video?'720p':'',
       currency:'积分',price:'',step:video?'5':key==='text'?'1000':'1',min:'0',
       round:'ceil',date:'',...config?.rates?.[key]}
+    if(!config?.rates?.[key] && (key==='video'||key==='look')){
+      r.provider='即梦'
+      r.enabled=true
+      r.model=video?'Seedance_2.0_mini':'seedream_5.0_flash'
+      r.resolution=video?'720p':'2K'
+      r.step='1'
+      r.min=video?'4':'1'
+    }
     const block=el('div','')
     block.className='rate'
     const heading=el('label','')

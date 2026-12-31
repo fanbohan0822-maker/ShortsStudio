@@ -17,6 +17,11 @@ async function queueRequest(action){
   const rows=Object.entries(data.rows)
   const passed=rows.filter(([,r])=>r.status==='通过质检').length
   area.append(el('p','版本 '+data.rev+' · '+(data.running?'运行中':data.message)+' · 已通过 '+passed+' 集'))
+  const waiting=rows.filter(([,r])=>r.status==='待授权')
+  if(waiting.length){
+    const cost=waiting.reduce((sum,[,r])=>sum+r.total,0)
+    area.append(el('p','当前待授权 '+waiting.length+' 批 · 合计 '+cost+' 积分'))
+  }
   for(const [eid,r] of rows){
     const line=el('p','第 '+r.number+' 集 · '+r.status+(r.error?' · '+r.error:''))
     if(r.status==='待授权' && current.rev===data.rev){

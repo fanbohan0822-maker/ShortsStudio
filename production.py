@@ -20,6 +20,35 @@ def batch_folder(parent, nodes):
     return original if original.exists() else parent/key[:24]
 
 
+def video_seconds(frames, model):
+    if model == 'Seedance_2.0_mini':
+        return max(4, math.floor(frames / 30 + 0.5))
+    return math.ceil(frames / 30)
+
+
+def reuse_station(source, target, nodes, first_clip=None):
+    """Bind a confirmed same-scene batch to existing node keys and local assets."""
+    binding = source/'.jimeng'/'config.json'
+    if not binding.is_file() or not (source/'assets.done').exists():
+        raise ValueError('原画布或参考图未就绪')
+    if (target/'assets.json').exists() or (target/'clips.json').exists():
+        raise ValueError('目标批次已有记录')
+    (target/'.jimeng').mkdir(parents=True,exist_ok=True)
+    shutil.copyfile(binding,target/'.jimeng'/'config.json')
+    images = target/'output'/'assets'
+    images.mkdir(parents=True,exist_ok=True)
+    for node in nodes['assets']:
+        name = node['key'].replace('/','_')+'.png'
+        shutil.copyfile(source/'output'/'assets'/name,images/name)
+    (target/'assets.done').touch()
+    if first_clip:
+        videos = target/'output'/'clips'
+        videos.mkdir(exist_ok=True)
+        shutil.copyfile(first_clip,videos/'episode_S001.mp4')
+        (target/'clips.done').touch()
+    (target/'reuse.flag').touch()
+
+
 def plan(season, eid):
     episodes = season['episodes']
     index = next((i for i,e in enumerate(episodes) if e['id']==eid), None)
@@ -52,7 +81,7 @@ def plan(season, eid):
         scene=f'scene/S{i:03}'
         images.append(node('scene',scene,'绘制此镜头的空场景，保留环境、空间关系和光线。'+design['prompt']))
         videos.append(node('video',f'episode/S{i:03}',design['prompt']+'\n运镜：'+design['camera'],
-                           [scene,*links[i-1]],math.ceil(shot['frames']/30)))
+                           [scene,*links[i-1]],video_seconds(shot['frames'],rates.get('video',{}).get('model'))))
     return {'assets':images,'clips':videos}
 
 
@@ -76,6 +105,12 @@ def batch(root, season, request, run=command):
     rows=nodes[stage]
     folder=batch_folder(root/season['id']/request['episode'],nodes)
     folder.mkdir(parents=True,exist_ok=True)
+    if (folder/'reuse.flag').exists():
+        if stage=='assets' or (folder/'clips.done').exists():
+            if request['action'] in ('submit','quote'):
+                raise ValueError('已复用素材，跳过重复生成')
+            return dict(keys=[row['key'] for row in rows],record=dict(reused=True,total=0))
+        rows=[dict(row,key='e'+request['episode'][:12]+'/'+row['key'].split('/')[-1]) for row in rows]
     state=folder/(stage+'.json')
     record=json.loads(state.read_text(encoding='utf8')) if state.exists() else {}
     def save():
@@ -129,8 +164,8 @@ def batch(root, season, request, run=command):
     elif action=='result' and record.get('submitted'):
         out=folder/'output'/stage
         out.mkdir(parents=True,exist_ok=True)
-        for row in rows:
-            path=out/(row['key'].replace('/','_')+('.mp4' if stage=='clips' else '.png'))
+        for row,original in zip(rows,nodes[stage]):
+            path=out/(original['key'].replace('/','_')+('.mp4' if stage=='clips' else '.png'))
             if not path.is_file() or not path.stat().st_size:
                 run(folder,'node','result','--key',row['key'],'--out',str(path))
         record['files']=[p.name for p in out.iterdir() if p.is_file() and p.stat().st_size]
