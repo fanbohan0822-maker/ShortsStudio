@@ -33,9 +33,14 @@ function priceField(label,record,key,type='text') {
     box.value=record[key]??''
   }
   box.oninput=()=>{
+    if(record.reference && ['provider','model','currency','resolution'].includes(key)) {
+      record.price=''
+      wrap.parentNode.querySelector('input[data-field="price"]').value=''
+    }
     record[key]=box.value
     if(['provider','currency'].includes(key)) drawLimits()
   }
+  box.dataset.field=key
   wrap.append(box)
   return wrap
 }
@@ -69,11 +74,11 @@ function loadPricing(config) {
     grid.className='priceGrid'
     grid.hidden=!r.enabled
     toggle.oninput=()=>{r.enabled=toggle.checked;grid.hidden=!r.enabled;drawLimits()}
-    block.append(heading,el('small',explain),grid)
+    block.append(heading,el('small',explain+(r.reference?' · 即梦参考方案，生效日默认取查询日，请核实价格和进位规则':'')),grid)
     const add=(text,prop,type)=>grid.append(priceField(label+' · '+text,r,prop,type))
     add('供应商','provider')
     add('模型或项目','model')
-    if(video) add('分辨率','resolution')
+    if(video||key==='look') add('分辨率','resolution')
     add('币种','currency',[['积分','积分'],['CNY','人民币 CNY'],['USD','美元 USD']])
     add('单价','price','number')
     add('每单位'+unit,'step','number')
@@ -89,6 +94,7 @@ function printReport(name,report) {
   block.className='report'
   const r=prices.rates[{A:'video',B:'alternative','文字':'text'}[name]]
   block.append(el('strong','方案 '+name+' · '+r.model+' '+r.resolution+' · '+report.status))
+  if([r,prices.rates.look].some(x=>x.enabled&&x.reference)) block.append(el('p','含即梦参考方案，非正式报价'))
   for(const issue of report.issues) block.append(el('p',issue))
   for(const [unit,t] of Object.entries(report.totals)) {
     const card=el('div','')

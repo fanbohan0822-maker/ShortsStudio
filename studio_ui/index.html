@@ -45,6 +45,12 @@
 <p id="memorySummary" role="status"></p>
 <div id="issues"></div><div id="inspector"></div>
 </section>
+<section id="providers">
+<div class="bar"><h2>模型服务 · 即梦</h2><button id="refreshModels">检测连接并读取目录</button></div>
+<p id="providerNote" role="status">仅在点击后查询登录、模型和余额，不发送故事或提交生成任务。</p>
+<div id="modelChoice"></div><div id="modelInfo" aria-live="polite"></div>
+<small>应用模型将替换对应方案的费率，默认清空单价。参考价仅供估算。</small>
+</section>
 <section id="pricing">
 <div class="bar"><h2>成本预估</h2><button id="estimateText">仅估文字分析</button><button id="estimate" class="primary">估算整季成本</button></div>
 <p>本机试算，单价由你填写。积分按供应商分开，人民币、美元分别汇总。未勾选的项目不计费。</p>
@@ -57,8 +63,8 @@
 <section><div class="bar"><h2 id="count">分集目录</h2><button id="add">＋ 添加一集</button></div>
 <div id="episodes"></div></section>
 </fieldset>
-<footer>仅本机保存 · 每集 ≤ 70 秒 · 整季统一上线 · 当前未连接生成或发布服务</footer>
+<footer>仅本机保存 · 每集 ≤ 70 秒 · 整季统一上线 · 即梦只读接入 · 未启用生成或发布</footer>
 </main></div><script src="/app.js"></script><script src="/planner.js"></script>
 <script src="/roles.js"></script><script src="/cast.js"></script>
 <script src="/continuity.js"></script><script src="/memory.js"></script>
-<script src="/pricing.js"></script></body></html>
+<script src="/pricing.js"></script><script src="/providers.js"></script></body></html>

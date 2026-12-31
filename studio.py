@@ -8,6 +8,7 @@ from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from providers import discover
 from seasons import Store
 
 ROOT = Path(__file__).resolve().parent
@@ -43,6 +44,7 @@ class Handler(BaseHTTPRequestHandler):
                  "/cast.js": ("cast.js", "text/javascript"),
                  "/continuity.js": ("continuity.js", "text/javascript"),
                  "/memory.js": ("memory.js", "text/javascript"),
+                 "/providers.js": ("providers.js", "text/javascript"),
                  "/pricing.js": ("pricing.js", "text/javascript"),
                  "/roles.js": ("roles.js", "text/javascript"),
                  "/style.css": ("style.css", "text/css")}
@@ -60,7 +62,11 @@ class Handler(BaseHTTPRequestHandler):
             size = int(self.headers.get("Content-Length", "0"))
             if not 0 < size <= 32_000_000:
                 raise ValueError("请检查文件大小")
-            result = self.server.store.request(json.loads(self.rfile.read(size)))
+            request = json.loads(self.rfile.read(size))
+            if request.get("op") in ("catalog", "describe"):
+                result = discover(request)
+            else:
+                result = self.server.store.request(request)
         except (KeyError, TypeError, AttributeError, OverflowError, sqlite3.ProgrammingError):
             return self.reply({"error":"请求格式有误，请检查角色和素材"}, 400)
         except ValueError as exc:
