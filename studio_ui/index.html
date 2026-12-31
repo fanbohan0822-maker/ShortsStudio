@@ -47,6 +47,11 @@
 </section>
 <section><div class="bar"><h2>AI 编剧与智能分镜</h2><button id="writeSeason">编写或更新整季剧本</button></div>
 <p id="writerNote" role="status">按分集草案逐集调用本机文字模型，完成一集即保存。</p><div id="scriptList"></div></section>
+<section><h2>即梦素材生成</h2><select id="productionEpisode" aria-label="制作分集"></select>
+<select id="productionStage" aria-label="生成阶段"><option value="assets">角色与场景图</option><option value="clips">镜头视频</option></select>
+<div class="bar"><button data-production="preview">查看批次</button><button data-production="quote">同步提示词并询价</button>
+<button data-production="submit">授权生成</button><button data-production="result">查询并下载</button></div>
+<pre id="productionReport" role="status"></pre></section>
 <section id="providers">
 <div class="bar"><h2>模型服务 · 即梦</h2><button id="refreshModels">检测连接并读取目录</button></div>
 <p id="providerNote" role="status">仅在点击后查询登录、模型和余额，不发送故事或提交生成任务。</p>
@@ -65,8 +70,8 @@
 <section><div class="bar"><h2 id="count">分集目录</h2><button id="add">＋ 添加一集</button></div>
 <div id="episodes"></div></section>
 </fieldset>
-<footer>仅本机保存 · 每集 ≤ 70 秒 · 整季统一上线 · 即梦只读接入 · 未启用生成或发布</footer>
+<footer>仅本机保存 · 每集 ≤ 70 秒 · 整季统一上线 · 即梦按批授权生成</footer>
 </main></div><script src="/app.js"></script><script src="/planner.js"></script>
 <script src="/roles.js"></script><script src="/cast.js"></script>
 <script src="/continuity.js"></script><script src="/memory.js"></script>
-<script src="/writer.js"></script><script src="/pricing.js"></script><script src="/providers.js"></script></body></html>
+<script src="/production.js"></script><script src="/writer.js"></script><script src="/pricing.js"></script><script src="/providers.js"></script></body></html>

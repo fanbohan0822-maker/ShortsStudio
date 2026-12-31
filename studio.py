@@ -9,6 +9,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from writer import generate
+from production import LOCK, batch
 from providers import discover
 from seasons import Store
 
@@ -45,6 +46,7 @@ class Handler(BaseHTTPRequestHandler):
                  "/cast.js": ("cast.js", "text/javascript"),
                  "/continuity.js": ("continuity.js", "text/javascript"),
                  "/memory.js": ("memory.js", "text/javascript"),
+                 "/production.js": ("production.js", "text/javascript"),
                  "/writer.js": ("writer.js", "text/javascript"),
                  "/providers.js": ("providers.js", "text/javascript"),
                  "/pricing.js": ("pricing.js", "text/javascript"),
@@ -65,7 +67,13 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < size <= 32_000_000:
                 raise ValueError("请检查文件大小")
             request = json.loads(self.rfile.read(size))
-            if request.get("op") == "writeEpisode":
+            if request.get("op") == "production":
+                with LOCK:
+                    season = self.server.store.request(dict(op="open", id=request["id"]))
+                    if season["rev"] != request["rev"]:
+                        raise ValueError("项目已更新，请重新打开")
+                    result = batch(ROOT/"projects"/"production", season, request)
+            elif request.get("op") == "writeEpisode":
                 result = generate(request["context"])
             elif request.get("op") in ("catalog", "describe"):
                 result = discover(request)

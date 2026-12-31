@@ -34,7 +34,7 @@ function change() {
 function leave() { return !dirty || confirm('放弃尚未保存的修改？') }
 window.onbeforeunload = e => { if(dirty) {e.preventDefault(); e.returnValue = true} }
 $('editor').oninput = event => {
-  if (!event.target.closest('#roles,#memory,#providers')) change()
+  if (!event.target.closest('#roles,#memory,#providers,#productionEpisode,#productionStage')) change()
 }
 function insert(i) {
   if(episodes.length >= 100) return say('每季最多 100 集', true)
@@ -114,6 +114,7 @@ async function openSeason(id, parent=null) {
   $('progress').textContent = ''
   scripts=data.scripts||{}
   showScripts()
+  refreshProduction()
   resetPlan(data.draft)
   draw()
   change()
