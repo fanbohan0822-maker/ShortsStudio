@@ -51,6 +51,7 @@
 <select id="productionStage" aria-label="生成阶段"><option value="assets">角色与场景图</option><option value="clips">镜头视频</option></select>
 <div class="bar"><button data-production="preview">查看批次</button><button data-production="quote">同步提示词并询价</button>
 <button data-production="submit">授权生成</button><button data-production="result">查询并下载</button></div>
+<div class="bar"><label>配音语言 <select id="finishLanguage"><option value="auto">自动识别中英文</option><option value="zh">中文</option><option value="en">英语</option></select></label><button id="finishEpisode">配音、加字幕并导出本集</button></div>
 <pre id="productionReport" role="status"></pre></section>
 <section id="providers">
 <div class="bar"><h2>模型服务 · 即梦</h2><button id="refreshModels">检测连接并读取目录</button></div>

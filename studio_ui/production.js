@@ -23,3 +23,14 @@ async function production(action){
 for(const b of document.querySelectorAll('[data-production]')) b.onclick=()=>act(()=>production(b.dataset.production))
 productionEpisode.onchange=$('productionStage').onchange=()=>{$('productionReport').textContent=''}
 
+
+$('finishEpisode').onclick=()=>act(async()=>{
+  if(dirty||!current.id) throw Error('请先保存当前季')
+  const report=$('productionReport')
+  report.textContent='正在合成配音、字幕和竖屏视频…'
+  try {
+    const result=await api('finishEpisode',{id:current.id,rev:current.rev,episode:productionEpisode.value,
+      language:$('finishLanguage').value})
+    report.textContent='已导出 '+(result.frames/30).toFixed(2)+' 秒成片\n'+result.movie+'\n'+result.subtitles
+  } catch(error){report.textContent=error.message;throw error}
+})

@@ -1,5 +1,6 @@
 from pathlib import Path
 from planner import validate_frames
+import json
 import shutil
 import sys,subprocess as sp,datetime,os
 base=Path(__file__).resolve().parent
@@ -39,10 +40,12 @@ def main():
     validate_frames(total)
     length=total/30
     captions=[]
-    for j,(start,end,words) in enumerate(rows('lines.txt'),1):
+    structured = Path('captions.json')
+    lines = json.loads(structured.read_text(encoding='utf8')) if structured.exists() else rows('lines.txt')
+    for j,(start,end,words) in enumerate(lines,1):
         a,b=float(start),float(end)
         if not 0<=a<b<=length: raise ValueError('字幕时间越界 '+words)
-        captions.extend([str(j),stamp(a)+' --> '+stamp(b),words.replace('/','\n'),''])
+        captions.extend([str(j),stamp(a)+' --> '+stamp(b),words if structured.exists() else words.replace('/','\n'),''])
     out=Path('renders')/datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
     out.mkdir(parents=True)
     srt=out/'English.srt'
