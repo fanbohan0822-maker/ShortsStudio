@@ -46,7 +46,7 @@ def finish(root, season, eid, language='auto'):
             raise ValueError(f'镜头 {i} 尚未取回，请在 M8 下载镜头视频')
     if not build.ff:
         raise ValueError('缺少 FFmpeg')
-    exports = folder/'finished'
+    exports = root/season['id']/eid/'finished'
     exports.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=exports) as temp:
         work = Path(temp)
