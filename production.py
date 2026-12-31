@@ -14,6 +14,12 @@ def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
+def batch_folder(parent, nodes):
+    key = digest(nodes)
+    original = parent/key
+    return original if original.exists() else parent/key[:24]
+
+
 def plan(season, eid):
     episodes = season['episodes']
     index = next((i for i,e in enumerate(episodes) if e['id']==eid), None)
@@ -68,7 +74,7 @@ def batch(root, season, request, run=command):
     stage=request['stage']
     if stage not in nodes: raise ValueError('阶段无效')
     rows=nodes[stage]
-    folder=root/season['id']/request['episode']/digest(nodes)
+    folder=batch_folder(root/season['id']/request['episode'],nodes)
     folder.mkdir(parents=True,exist_ok=True)
     state=folder/(stage+'.json')
     record=json.loads(state.read_text(encoding='utf8')) if state.exists() else {}

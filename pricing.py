@@ -69,7 +69,7 @@ def cost(rate, amount):
         return (units*number(rate["price"])).quantize(Decimal("0.000001"),rounding=ROUND_CEILING)
 
 
-def jobs(draft, cast, char_count, episodes):
+def jobs(draft, cast, char_count, episodes, jimeng=False):
     yield "text",0,0,"原文分析",Decimal(char_count),0
     yield "other",0,0,"整季固定费用",Decimal(1),0
     indices = {ep["id"]:i for i,ep in enumerate(episodes,1)}
@@ -78,12 +78,20 @@ def jobs(draft, cast, char_count, episodes):
             refs=[indices[r["episode"]] for r in role["refs"] if r["look"]==look["id"]]
             if not refs:
                 continue
+            if jimeng:
+                for ep in sorted(set(refs)):
+                    yield "look",ep,0,role["name"]+" · "+look["label"],Decimal(1),refs.count(ep)-1
+                continue
             existing=bool(look["image"] and look["imageScope"]=="approved")
             reuse=len(refs)-1+int(existing)
             yield "look",min(refs),0,role["name"]+" · "+look["label"],Decimal(not existing),reuse
     for ep,item in enumerate(draft.get("items",[]),1):
         for shot,part in enumerate(item["shots"],1):
-            yield "video",ep,shot,"镜头生成",Decimal(part["frames"])/30,0
+            seconds=Decimal(part["frames"])/30
+            if jimeng:
+                yield "look",ep,shot,"场景参考图",Decimal(1),0
+                seconds=seconds.to_integral_value(rounding=ROUND_CEILING)
+            yield "video",ep,shot,"镜头生成",seconds,0
         yield "voice",ep,0,"整集配音",Decimal(item["frames"])/30,0
 
 
@@ -122,7 +130,10 @@ def estimate(config, draft, cast, chars, episodes, alternative=False, today=None
             bad.add(k)
             issues.append(("视频 B" if alternative and k=="video" else LABELS[k])+" 费用未知 · "+"、".join(missing))
     totals,by_ep,details={}, {}, []
-    for kind,ep,shot,label,quantity,reuse in jobs(draft,cast,chars,episodes):
+    jimeng=rates.get("video",{}).get("provider")=="即梦"
+    if jimeng and not rates.get("look",{}).get("enabled"):
+        issues.append("即梦角色和场景参考图费用未知，请勾选角色定稿")
+    for kind,ep,shot,label,quantity,reuse in jobs(draft,cast,chars,episodes,jimeng):
         rate=rates.get(kind,{})
         if not rate.get("enabled"):
             continue

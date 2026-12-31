@@ -10,7 +10,7 @@ from pathlib import Path
 
 import build
 from planner import validate_frames
-from production import digest, plan
+from production import batch_folder, plan
 
 
 def dialogue_lines(shot):
@@ -35,7 +35,7 @@ def finish(root, season, eid, language='auto'):
     if language not in ('auto','en','zh'):
         raise ValueError('请选择自动、中文或英语配音')
     nodes = plan(season, eid)
-    folder = root/season['id']/eid/digest(nodes)
+    folder = batch_folder(root/season['id']/eid,nodes)
     index = next(i for i,e in enumerate(season['episodes']) if e['id']==eid)
     shots = season['draft']['items'][index]['shots']
     validate_frames(sum(s['frames'] for s in shots))

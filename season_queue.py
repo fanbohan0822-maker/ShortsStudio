@@ -7,7 +7,7 @@ from pathlib import Path
 
 import build
 from finishing import dialogue_lines, finish
-from production import LOCK, batch, digest, plan
+from production import LOCK, batch, batch_folder, plan
 
 
 def quality(result, frames, script):
@@ -98,7 +98,7 @@ class SeasonQueue:
 
     def advance(self,season,eid,index,row,language):
         nodes=plan(season,eid)
-        folder=self.root/season['id']/eid/digest(nodes)
+        folder=batch_folder(self.root/season['id']/eid,nodes)
         for stage in ('assets','clips'):
             if (folder/(stage+'.done')).exists(): continue
             request=dict(episode=eid,stage=stage,action='preview')

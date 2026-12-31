@@ -6,7 +6,7 @@ import unittest
 
 import build
 from finishing import finish
-from production import digest, plan
+from production import batch_folder, plan
 
 
 def sample(root, words):
@@ -14,7 +14,7 @@ def sample(root, words):
     season=dict(id='sample',episodes=[dict(id='ep')],pricing=dict(rates=dict(video=rate,look=rate)),
                 draft=dict(items=[dict(shots=[dict(frames=90)])]),scripts={'ep':dict(shots=[
                     dict(prompt='晴天',camera='固定',dialogue=words,narration='')])})
-    folder=root/'sample'/'ep'/digest(plan(season,'ep'))/'output'/'clips'
+    folder=batch_folder(root/'sample'/'ep',plan(season,'ep'))/'output'/'clips'
     folder.mkdir(parents=True)
     subprocess.run([str(build.ff),'-v','error','-f','lavfi','-i','color=blue:s=90x160:r=30:d=3',
                     str(folder/'episode_S001.mp4')],check=True)
