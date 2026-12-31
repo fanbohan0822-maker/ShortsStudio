@@ -46,6 +46,7 @@
 <div id="issues"></div><div id="inspector"></div>
 </section>
 <section><div class="bar"><h2>AI 编剧与智能分镜</h2><button id="writeSeason">编写或更新整季剧本</button></div>
+<label>编剧模型<select id="writerEngine"><option value="qwen">Qwen3 1.7B · 本机 CPU</option><option value="http">本机兼容接口</option></select></label>
 <p id="writerNote" role="status">按分集草案逐集调用本机文字模型，完成一集即保存。</p><div id="scriptList"></div></section>
 <section><h2>整季制作队列</h2><p>启动后按集同步提示词并询价，自动取件、配音、剪辑和质检。</p>
 <div class="bar"><button id="queueStart">启动或继续整季</button><button id="queuePause">当前操作后暂停</button></div>

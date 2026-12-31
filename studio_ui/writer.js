@@ -19,6 +19,7 @@ function showScripts(){
 $('writeSeason').onclick=()=>act(async()=>{
   if(!draft||stale||memoryEdit) throw Error('请先完成拆集并锁定记忆修改')
   await save()
+  const engine=$('writerEngine').value
   let previous=''
   for(const [i,ep] of episodes.entries()){
     const item=draft.items[i]
@@ -28,11 +29,11 @@ $('writeSeason').onclick=()=>act(async()=>{
     const prior=new Set(episodes.slice(0,i+1).map(e=>e.id))
     const context={episode:i+1,brief:$('brief').value,shots,roles,previous,
       memory:memory.filter(m=>prior.has(m.ep))}
-    const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(context)))
+    const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(engine==='http'?context:[engine,context])))
     const fingerprint=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')
     if(scripts[ep.id]?.fingerprint!==fingerprint){
       $('writerNote').textContent='正在编写第 '+(i+1)+' 集'
-      const script=await api('writeEpisode',{context})
+      const script=await api('writeEpisode',{context,engine})
       scripts[ep.id]={...script,fingerprint}
       dirty=true
       await save()

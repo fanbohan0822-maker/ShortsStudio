@@ -1,6 +1,7 @@
 """Three-episode local acceptance run. All cloud calls use isolated test doubles."""
 import json
 import shutil
+import argparse
 import subprocess
 import threading
 from pathlib import Path
@@ -25,7 +26,7 @@ def require(condition, message):
         raise RuntimeError(message)
 
 
-def run(root):
+def run(root, local=False):
     store = Store(root/'studio.sqlite')
     queue = SeasonQueue(root/'production',store)
     story = '\n'.join(s[0] for s in STORY)
@@ -54,6 +55,13 @@ def run(root):
     previous = ''
     for ep,item,(text,line,color) in zip(episodes,draft['items'],STORY):
         context = dict(shots=item['shots'],roles=cast,memory=memory,previous=previous)
+        if local:
+            context.update(brief='Write in English. Narration: one short English sentence, 5 words. No dialogue.',episode=len(scripts)+1)
+            generated=writer.generate(context,'qwen')
+            scripts[ep['id']]=dict(generated,fingerprint=production.digest(context))
+            previous=generated['summary']
+            print('已生成',ep['title'],previous,flush=True)
+            continue
         script = dict(summary=text,shots=[dict(action=text,dialogue='Lin: '+line,narration='',
                                               camera='推近',prompt=text)])
         with patch('writer.http.client.HTTPConnection') as connection:
@@ -64,6 +72,9 @@ def run(root):
         previous=text
     ref=store.request(dict(project,op='save',scripts=scripts))
     season=store.request(dict(op='open',id=ref['id']))
+    require(season['scripts']==scripts,'剧本保存回读失败')
+    if local:
+        publishing.write(root/'screenplay.json',list(scripts.values()))
     colors={ep['id']:s[2] for ep,s in zip(episodes,STORY)}
     submitted=[]
 
@@ -110,7 +121,7 @@ def run(root):
         movie=Path(row['movie'])
         for file in (movie,movie.with_name('Captions.srt')):
             shutil.copyfile(file,root/f'E{index:02}{file.suffix}')
-    report=dict(simulated=['writer','jimeng','youtube'],frames=[r['frames'] for r in state['rows'].values()],
+    report=dict(simulated=([] if local else ['writer'])+['jimeng','youtube'],frames=[r['frames'] for r in state['rows'].values()],
                 batches=len(submitted),privateUploads=insert.call_count,estimate=estimate['totals'])
     publishing.write(root/'report.json',report)
     return report
@@ -120,4 +131,6 @@ if __name__=='__main__':
     root=build.base/'projects'/('qa-'+uid()[:6])
     root.mkdir(parents=True)
     print(root,flush=True)
-    print(run(root))
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--qwen',action='store_true')
+    print(run(root,parser.parse_args().qwen))

@@ -88,7 +88,11 @@ Windows 双击 [Studio.cmd](Studio.cmd)，或在仓库根目录运行 `python -X
 
 ## AI 编剧与智能分镜
 
-运行支持 JSON 输出的本机文字模型服务，提供 OpenAI 兼容的 /v1/chat/completions。启动工作台前可设置环境变量 SHORTS_WRITER_PORT（默认 1234）和 SHORTS_WRITER_MODEL（默认 local-model）以匹配已加载的模型。
+工作台默认使用 Qwen3 1.7B。本机首次安装运行 python -X utf8 install_writer.py，下载约 1.36 GB 的量化模型并校验文件摘要，安装 llama-cpp-python CPU 依赖。模型与依赖保存在 projects 目录。重启工作台后选择「Qwen3 1.7B · 本机 CPU」，首次编写时加载模型。上下文容量为 8192 个词元，包含剧本输入和输出。切换模型会重新生成原有分集剧本，旧剧本可从版本记录查看。
+
+运行 python -X utf8 acceptance.py --qwen 可对《明日车票》进行本机三集改编，输出 screenplay.json 和配音测试视频。画面和平台回执使用模拟数据。
+
+如使用「本机兼容接口」，运行支持 JSON 输出的本机文字模型服务，提供 OpenAI 兼容的 /v1/chat/completions。启动工作台前可设置环境变量 SHORTS_WRITER_PORT（默认 1234）和 SHORTS_WRITER_MODEL（默认 local-model）以匹配已加载的模型。
 
 完成规则拆集后，在「AI 编剧与智能分镜」点「编写或更新整季剧本」。每集结合改编要求、原文、镜头时长、角色造型、已锁定记忆及前集摘要生成剧情、动作、对白、旁白、运镜和视觉提示词。每集独立保存版本。再次运行会复用上下文相同的集，并重新计算后续集的上下文。模型输出格式或镜头数异常时停止在当前集。
 

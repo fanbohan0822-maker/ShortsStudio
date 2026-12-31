@@ -86,7 +86,7 @@ class Handler(BaseHTTPRequestHandler):
                     else:
                         result = batch(ROOT/"projects"/"production", season, request)
             elif request.get("op") == "writeEpisode":
-                result = generate(request["context"])
+                result = generate(request["context"],request.get("engine","http"))
             elif request.get("op") in ("catalog", "describe"):
                 result = discover(request)
             else:

@@ -26,12 +26,18 @@ def validate_script(script, count=None):
     return {'summary':script['summary'], 'shots':[{k:s[k] for k in FIELDS} for s in shots]}
 
 
-def generate(context):
+def generate(context,engine='http'):
     if not isinstance(context, dict) or not isinstance(context.get('shots'), list) or not 1 <= len(context['shots']) <= 300:
         raise ValueError('请先拆集')
     content = json.dumps(context, ensure_ascii=False)
     if len(content) > 160000:
         raise ValueError('单集编剧上下文过长')
+    if engine=='qwen':
+        from local_writer import screenplay
+        count=len(context['shots'])
+        return validate_script(screenplay(SYSTEM,content,FIELDS,count),count)
+    if engine!='http':
+        raise ValueError('编剧模型无效')
     request = dict(model=os.getenv('SHORTS_WRITER_MODEL','local-model'),
                    messages=[dict(role='system',content=SYSTEM),dict(role='user',content=content)],
                    response_format={'type':'json_object'},stream=False)

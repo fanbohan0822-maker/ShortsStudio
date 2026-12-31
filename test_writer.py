@@ -10,6 +10,13 @@ from writer import generate, validate_script
 
 
 class WriterTest(unittest.TestCase):
+    @patch('local_writer.screenplay')
+    def test_local_model_rejects_missing_shots(self, model):
+        model.return_value=dict(summary='空站',shots=[])
+        with self.assertRaisesRegex(ValueError,'数量'):
+            generate({'shots':[{'text':'列车停下'}]},'qwen')
+        model.assert_called_once()
+
     @patch('writer.http.client.HTTPConnection')
     def test_model_to_project(self, connect):
         shot = dict(action='打开信封', dialogue='', narration='', camera='推近', prompt='雨夜，手部特写')
